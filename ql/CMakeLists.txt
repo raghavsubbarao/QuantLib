@@ -155,17 +155,18 @@ set(QL_SOURCES
     experimental/fxslv/smilesections/fxdeltaconverter.cpp
     experimental/fxslv/fxeventvariance.cpp
     experimental/fxslv/fxfdvanillaengine.cpp
-    experimental/fxslv/fxgreekcalculator.cpp
-    experimental/fxslv/fxgreekmodel.cpp
+    experimental/fxslv/fxmarketchange.cpp
     experimental/fxslv/tradingtime/tradingtimeyieldtermstructure.cpp
     experimental/fxslv/tradingtime/tradingtimedaycounter.cpp
     experimental/fxslv/fxpairmarket.cpp
     experimental/fxslv/fxpnlexplain.cpp
+    experimental/fxslv/fxpositionpricer.cpp
+    experimental/fxslv/fxriskengine.cpp
     experimental/fxslv/fxvolsurfacebuilder.cpp
     experimental/fxslv/fxlocalvolsurface.cpp
     experimental/fxslv/fxsettlementforeigncurve.cpp
     experimental/fxslv/fxslvpricingcontext.cpp
-    experimental/fxslv/smilesections/fxsmiledynamics.cpp
+    experimental/fxslv/fxsurfacedynamics.cpp
     experimental/fxslv/smilesections/fxsmilequotes.cpp
     experimental/fxslv/smilesections/fxsmilesection.cpp
     experimental/fxslv/smilesections/fxsmilesectionbydelta.cpp
@@ -1216,8 +1217,7 @@ set(QL_HEADERS
     experimental/fxslv/smilesections/fxdeltaconverter.hpp
     experimental/fxslv/fxeventvariance.hpp
     experimental/fxslv/fxfdvanillaengine.hpp
-    experimental/fxslv/fxgreekcalculator.hpp
-    experimental/fxslv/fxgreekmodel.hpp
+    experimental/fxslv/fxmarketchange.hpp
     experimental/fxslv/tradingtime/tradingtimeyieldtermstructure.hpp
     experimental/fxslv/tradingtime/tradingtimedaycounter.hpp
     experimental/fxslv/fxpairmarket.hpp
@@ -1226,11 +1226,13 @@ set(QL_HEADERS
     experimental/fxslv/conventions/fxpairconventions.hpp
     experimental/fxslv/fxlocalvolsurface.hpp
     experimental/fxslv/fxpnlexplain.hpp
+    experimental/fxslv/fxpositionpricer.hpp
+    experimental/fxslv/fxriskengine.hpp
     experimental/fxslv/smilesections/fxrootbracketing.hpp
     experimental/fxslv/conventions/fxsettlementconvention.hpp
     experimental/fxslv/fxsettlementforeigncurve.hpp
     experimental/fxslv/fxslvpricingcontext.hpp
-    experimental/fxslv/smilesections/fxsmiledynamics.hpp
+    experimental/fxslv/fxsurfacedynamics.hpp
     experimental/fxslv/smilesections/fxsmilequotes.hpp
     experimental/fxslv/smilesections/fxsmilesection.hpp
     experimental/fxslv/smilesections/fxsmilesectionbydelta.hpp

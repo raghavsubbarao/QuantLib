@@ -8,14 +8,16 @@ this_include_HEADERS = \
     all.hpp \
     fxeventvariance.hpp \
     fxfdvanillaengine.hpp \
-    fxgreekcalculator.hpp \
-    fxgreekmodel.hpp \
+    fxmarketchange.hpp \
     fxpairmarket.hpp \
     fxvolsurfacebuilder.hpp \
     fxlocalvolsurface.hpp \
     fxpnlexplain.hpp \
+    fxpositionpricer.hpp \
+    fxriskengine.hpp \
     fxsettlementforeigncurve.hpp \
     fxslvpricingcontext.hpp \
+    fxsurfacedynamics.hpp \
     fxvanillagreeks.hpp \
     fxvolquotesensitivities.hpp \
     fxvariancesurface.hpp \
@@ -25,14 +27,16 @@ this_include_HEADERS = \
 cpp_files = \
     fxeventvariance.cpp \
     fxfdvanillaengine.cpp \
-    fxgreekcalculator.cpp \
-    fxgreekmodel.cpp \
+    fxmarketchange.cpp \
     fxpairmarket.cpp \
     fxpnlexplain.cpp \
+    fxpositionpricer.cpp \
+    fxriskengine.cpp \
     fxvolsurfacebuilder.cpp \
     fxlocalvolsurface.cpp \
     fxsettlementforeigncurve.cpp \
     fxslvpricingcontext.cpp \
+    fxsurfacedynamics.cpp \
     fxvanillagreeks.cpp \
     fxvolquotesensitivities.cpp \
     fxvariancesurface.cpp \

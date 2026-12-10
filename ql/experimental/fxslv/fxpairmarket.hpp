@@ -29,6 +29,7 @@
 #include <ql/experimental/fxslv/fxvariancesurface.hpp>
 #include <ql/experimental/fxslv/fxvolsurfacebuilder.hpp>
 #include <ql/processes/blackscholesprocess.hpp>
+#include <functional>
 #include <utility>
 #include <vector>
 
@@ -63,6 +64,24 @@ namespace QuantLib {
         ImplicitFunction //!< one fit and its linear response (FxSmileSection::fitSensitivities())
     };
 
+    //! The evaluation date set to a date for the lifetime of the object, and restored
+    /*! A market is read and priced on its own date: the roll reads
+        today's market on today's date (FxPairMarket::rolled()), and a
+        market rolled forward is priced on the date it moves to
+        (fxValueOn()).
+    */
+    class FxEvaluationDateScope {
+      public:
+        explicit FxEvaluationDateScope(const Date& date);
+        ~FxEvaluationDateScope();
+        FxEvaluationDateScope(const FxEvaluationDateScope&) = delete;
+        FxEvaluationDateScope& operator=(const FxEvaluationDateScope&) = delete;
+
+      private:
+        Date saved_;
+        bool changed_;
+    };
+
     //! The market of an FX pair on a date
     /*! The pair's market data (spot, foreign and domestic curves, vol
         quotes by tenor and events), its conventions and the choices the
@@ -84,7 +103,13 @@ namespace QuantLib {
         Dates are fixed: the surface's reference date is the as-of date,
         whatever the evaluation date.  The curves are given; they should
         be fixed-date too, with the as-of date as their reference date,
-        as the trading-time clock starts there.
+        as the trading-time clock starts there, and their values must not
+        change with the evaluation date either.  A curve bootstrapped from
+        rate helpers does: the helpers re-date themselves, so a market
+        priced on another date (the roll, for theta) re-bootstraps it on
+        other instruments, and later valuations depend on what was priced
+        before them.  Freeze such a curve (LazyObject::freeze()) once it
+        is built on the as-of date.
     */
     class FxPairMarket {
       public:
@@ -272,6 +297,10 @@ namespace QuantLib {
             the events still pending at the next pillar are added back.
             Both markets are at the same time of day (valuationTime()).
             The quotes returned are smile strangles.
+
+            Today's market is read on its own date, whatever the evaluation
+            date (FxEvaluationDateScope); the market returned is priced on
+            the next date, e.g. by fxValueOn().
         */
         FxPairMarket rolled(const Date& next) const;
         //@}
@@ -315,6 +344,20 @@ namespace QuantLib {
         ext::shared_ptr<const Data> data_;
         ext::shared_ptr<Built> built_;
     };
+
+    namespace detail {
+
+        //! The ATM, risk reversals and butterflies of a smile at an expiry of the market, at a spot
+        /*! As FxPairMarket::expiryQuotes(), on the smile of the given total
+            vol \f$ \sigma\sqrt{\tau} \f$ by strike rather than the
+            surface's, and at the given spot with the market's curves.
+        */
+        FxExpiryQuotes fxSmileQuotes(const FxPairMarket& market,
+                                     const Date& expiry,
+                                     Real spot,
+                                     const std::function<Real(Real)>& totalVol);
+
+    }
 
 }
 

@@ -17,8 +17,9 @@
  FOR A PARTICULAR PURPOSE.  See the license for more details.
 */
 
-#include <ql/experimental/fxslv/smilesections/fxsmiledynamics.hpp>
+#include <ql/experimental/fxslv/fxsurfacedynamics.hpp>
 #include <cmath>
+#include <sstream>
 
 namespace QuantLib {
 
@@ -30,6 +31,41 @@ namespace QuantLib {
             return std::sqrt(section.exerciseTime()) * strike * section.volDerivative(strike);
         }
 
+    }
+
+    FxPairMarket FxSurfaceDynamics::marketAfter(const FxPairMarket& market, Real spot) const {
+        QL_REQUIRE(spot > 0.0, "non-positive spot " << spot);
+        const FxPairMarket base = market.smileStrangles();
+        const Real x = spot / base.spot() - 1.0;
+        const auto& surface = base.volSurface();
+        FxVolQuotes quotes = base.quotes();
+        for (Size i = 0; i < base.pillars().size(); ++i) {
+            const Date& expiry = base.pillars()[i];
+            const FxExpiryQuotes today = base.expiryQuotes(expiry);
+            const auto section = base.smileSection(expiry, today);
+            const FxExpiryQuotes moved = detail::fxSmileQuotes(base, expiry, spot, [&](Real k) {
+                // total variance: the same on any time axis
+                return std::sqrt(surface->blackVariance(expiry, k, true)) +
+                       volForwardSensitivity(*section, k) * x +
+                       volForwardConvexity(*section, k) * x * x;
+            });
+            // only the change: the quotes need not be those read off the
+            // surface (e.g. where its smile model misses them)
+            quotes.atms[i] += moved.atm - today.atm;
+            for (Size j = 0; j < quotes.deltas.size(); ++j) {
+                quotes.riskReversals[i][j] += moved.riskReversals[j] - today.riskReversals[j];
+                quotes.butterflies[i][j] += moved.butterflies[j] - today.butterflies[j];
+            }
+        }
+        return base.withSpot(spot).withQuotes(std::move(quotes));
+    }
+
+    std::string FxStickyDeltaDynamics::name() const {
+        return convexity_ ? "sticky delta with convexity" : "sticky delta";
+    }
+
+    FxPairMarket FxStickyDeltaDynamics::marketAfter(const FxPairMarket& market, Real spot) const {
+        return market.withSpot(spot);
     }
 
     Real FxStickyDeltaDynamics::volForwardSensitivity(const FxSmileSection& section,
@@ -50,6 +86,12 @@ namespace QuantLib {
         return 0.5 * (totalVolSlope(section, strike) + curvature);
     }
 
+    std::string FxSkewStickinessDynamics::name() const {
+        std::ostringstream out;
+        out << "skew stickiness " << ratio_;
+        return out.str();
+    }
+
     Real FxSkewStickinessDynamics::volForwardSensitivity(const FxSmileSection& section,
                                                          Rate strike) const {
         return ratio_ * totalVolSlope(section, section.forward()) - totalVolSlope(section, strike);
@@ -67,7 +109,7 @@ namespace QuantLib {
 
     FxForwardGreeks fxBartlettGreeks(const FxSmileSection& section,
                                      const PlainVanillaPayoff& payoff,
-                                     const FxSmileDynamics& dynamics,
+                                     const FxSurfaceDynamics& dynamics,
                                      bool forwardPremium,
                                      Real notional,
                                      bool notionalInForeignCurrency) {
@@ -83,7 +125,7 @@ namespace QuantLib {
         return g;
     }
 
-    Real fxSkewStickinessRatio(const FxSmileSection& section, const FxSmileDynamics& dynamics) {
+    Real fxSkewStickinessRatio(const FxSmileSection& section, const FxSurfaceDynamics& dynamics) {
         const Rate f = section.forward();
         const Real slope = totalVolSlope(section, f);
         QL_REQUIRE(std::fabs(slope) > 1.0e-12,
